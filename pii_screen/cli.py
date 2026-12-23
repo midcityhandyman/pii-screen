@@ -43,7 +43,10 @@ def cmd_screen(args) -> int:
         return 1
     text = _read(args.file)
     vault = Vault.load(args.vault) if args.vault and Path(args.vault).exists() else None
-    result = _screener(args).screen(text, mode, vault)
+    screener = _screener(args)
+    if screener.roster is None:
+        print("warning: no roster given, names are not screened", file=sys.stderr)
+    result = screener.screen(text, mode, vault)
     for f in result.findings:
         print(f"finding {f.kind} at {f.start}:{f.end}", file=sys.stderr)
     if result.blocked:
